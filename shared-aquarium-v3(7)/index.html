@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A dotted notebook aquarium with a shy eel and his favorite rock.">
+  <meta name="theme-color" content="#f5efdf">
+  <title>Shared Aquarium</title>
+  <link rel="icon" href="./assets/eel/still.webp" type="image/webp">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./js/session.js" defer></script>
+  <script src="./js/behavior/eel-config.js" defer></script>
+  <script src="./js/behavior/engine.js" defer></script>
+  <script src="./js/behavior/eel-mind.js" defer></script>
+  <script src="./js/creatures/eel-drawing.js" defer></script>
+  <script src="./js/creatures/eel.js" defer></script>
+  <script src="./js/drag-tool.js" defer></script>
+  <script src="./js/wall.js" defer></script>
+  <script src="./js/lab.js" defer></script>
+  <script src="./js/sound.js" defer></script>
+  <script src="./js/aquarium.js" defer></script>
+  <script src="./js/creatures/shrimp.js" defer></script>
+  <script src="./js/shrimp-scene.js" defer></script>
+</head>
+<body>
+  <main class="notebook">
+    <h1 class="visually-hidden">Shared aquarium</h1>
+    <p class="visually-hidden" id="tank-hint">Stroke gently near the eel's head, or press Enter or Space to stay with him. After you first interact with the tank, your browser may ask for optional microphone access for humming.</p>
+
+    <div class="tank-desk">
+      <button class="tank" type="button" aria-label="Keep the eel company" aria-pressed="false" aria-describedby="tank-hint">
+        <span class="water" aria-hidden="true"></span>
+        <img class="tank-ink" src="./assets/tank-ink.webp" alt="" draggable="false">
+        <span class="led" aria-hidden="true">
+          <img src="./assets/led-on.webp" class="when-lit" alt="" draggable="false">
+          <img src="./assets/led-off.webp" class="when-dim" alt="" draggable="false">
+        </span>
+        <span class="world" aria-hidden="true">
+          <img class="sand" src="./assets/sand.webp" alt="" draggable="false">
+          <img class="offered-shell" src="./assets/shell.webp" alt="" draggable="false" hidden>
+          <img class="rock plants" src="./assets/plants.webp" alt="" draggable="false">
+          <span hidden>
+            <img data-pose="still" src="./assets/eel/still.webp" alt="" draggable="false">
+            <img data-pose="bend" src="./assets/eel/bend.webp" alt="" draggable="false">
+            <img data-pose="stretch" src="./assets/eel/stretch.webp" alt="" draggable="false">
+            <img data-pose="blink" src="./assets/eel/blink.webp" alt="" draggable="false">
+            <img class="rock-mask" src="./assets/rock-mask.webp" alt="" draggable="false">
+          </span>
+          <canvas class="eel-motion" width="1050" height="500"></canvas>
+          <img class="rock" src="./assets/rock.webp" alt="" draggable="false">
+          <span class="shrimp shrimp-hook"></span>
+          <span class="shrimp shrimp-curl"></span>
+        </span>
+      </button>
+
+      <canvas class="wall-ink" aria-hidden="true"></canvas>
+      <div hidden id="wall-art">
+        <img data-mark="heading" src="./assets/lab-heading.webp" alt="">
+        <img data-mark="light" src="./assets/lab-light.webp" alt="">
+        <img data-mark="graph" src="./assets/lab-graph.webp" alt="">
+        <img data-mark="sighting" src="./assets/lab-sighting.webp" alt="">
+      </div>
+      <p class="visually-hidden" id="wall-description">Handwritten eel research and observations on the glass.</p>
+
+      <button class="lamp-switch" id="lamp" type="button" aria-label="Switch LED off" aria-pressed="true">
+        <img src="./assets/switch-on.webp" class="when-lit" alt="" draggable="false">
+        <img src="./assets/switch-off.webp" class="when-dim" alt="" draggable="false">
+      </button>
+      <div class="glass-gauges" role="group" aria-label="Water instruments">
+        <label class="glass-gauge thermostat">
+          <img src="./assets/glass-thermometer.webp" alt="" draggable="false">
+          <span class="gauge-needle" aria-hidden="true"></span>
+          <input id="temperature" type="range" min="20" max="29" step="1" value="24" aria-label="Temperature in degrees Celsius">
+          <output id="temperature-reading" for="temperature" aria-hidden="true">24°</output>
+        </label>
+        <label class="glass-gauge acidity">
+          <img src="./assets/glass-ph.webp" alt="" draggable="false">
+          <span class="gauge-needle" aria-hidden="true"></span>
+          <input id="acidity" type="range" min="6.4" max="8" step="0.1" value="7.2" aria-label="pH">
+          <output id="ph-reading" for="acidity" aria-hidden="true">7.2</output>
+        </label>
+      </div>
+    </div>
+
+    <div class="tank-shelf">
+      <img class="book-stack" src="./assets/books.webp" width="492" height="309" alt="Three books: My Eel Never Comes Out, Shy Eels, and Eel Attachment to Rocks." draggable="false">
+      <div class="tools" role="group" aria-label="Outside the tank">
+        <button class="instrument drag-tool" id="offer-shell" type="button" aria-label="Offer shell">
+          <img src="./assets/shell.webp" alt="" draggable="false">
+        </button>
+        <button class="instrument marker" id="marker" type="button" aria-label="Draw on the glass" aria-pressed="false">
+          <img src="./assets/marker.webp" alt="" draggable="false">
+        </button>
+        <button class="instrument drag-tool sponge" id="sponge" type="button" aria-label="Wipe the glass">
+          <img src="./assets/sponge.webp" alt="" draggable="false">
+        </button>
+        <button class="instrument" id="open-journal" type="button" aria-label="Restore handwritten notes on the glass" aria-describedby="wall-description">
+          <span class="paper-mark" aria-hidden="true"></span>
+        </button>
+        <button class="instrument" id="speak" type="button" aria-label="Listen for hello eel or come out" aria-pressed="false" hidden>
+          <span class="speech-mark" aria-hidden="true">“ ”</span>
+        </button>
+      </div>
+    </div>
+    <p id="sound-feedback" class="visually-hidden" role="status"></p>
+  </main>
+</body>
+</html>
