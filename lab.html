@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eel behavior lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./lab.css">
+  <script src="./js/session.js" defer></script>
+  <script src="./js/behavior/eel-config.js" defer></script>
+  <script src="./js/developer-lab.js" defer></script>
+</head>
+<body class="lab-page">
+  <main class="lab">
+    <header class="lab-header">
+      <div>
+        <h1>Eel behavior lab</h1>
+        <p>Try changes here. Apply them when you’re ready to use them in the aquarium.</p>
+      </div>
+      <img class="margin-sketch" src="./assets/lab-graph.webp" alt="" aria-hidden="true">
+      <a href="./index.html">Aquarium</a>
+    </header>
+    <div class="lab-layout">
+      <section class="lab-live" aria-label="Live preview and readings">
+        <div class="preview-paper">
+          <iframe id="preview" src="./index.html?preview=lab" title="Live aquarium preview"></iframe>
+        </div>
+        <section class="lab-sheet lab-readings">
+          <h2>Live readings</h2>
+          <p id="active-impulse" class="active-impulse">Waiting for the preview</p>
+          <div class="lab-readings-grid">
+            <div>
+              <h3>Internal variables</h3>
+              <div id="variable-readings"></div>
+            </div>
+            <div>
+              <h3>Competing impulses</h3>
+              <div id="impulse-readings"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section class="lab-sheet lab-controls" aria-label="Configuration">
+        <section class="lab-section" aria-labelledby="traits-heading">
+          <h2 id="traits-heading">Personality</h2>
+          <div id="traits"></div>
+        </section>
+
+        <section class="lab-section" aria-labelledby="stimulus-heading">
+          <h2 id="stimulus-heading">Stimulus effects</h2>
+          <label class="stimulus-label" for="stimulus">Stimulus</label>
+          <select id="stimulus"></select>
+          <p id="effect-units" class="lab-hint"></p>
+          <div id="effects"></div>
+          <button id="try-stimulus" type="button">Try in preview</button>
+        </section>
+
+        <details class="lab-section">
+          <summary>Behavioral weights</summary>
+          <div id="weights"></div>
+        </details>
+
+        <details class="lab-section">
+          <summary>Recovery rates</summary>
+          <p class="lab-hint">How quickly each variable drifts back to its usual level.</p>
+          <div id="recovery"></div>
+        </details>
+
+        <footer class="lab-section lab-actions">
+          <div class="config-buttons">
+            <button id="save-draft" type="button">Save draft</button>
+            <button id="reset-draft" type="button">Reset draft</button>
+            <button id="apply-config" class="apply" type="button">Apply to aquarium</button>
+          </div>
+          <p id="config-status" role="status"></p>
+        </footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
