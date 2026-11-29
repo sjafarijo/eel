@@ -75,10 +75,11 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'goal-sticker drag-tool';
+    button.dataset.sticker = goal.id;
     button.setAttribute('aria-label', goal.name);
     button.setAttribute('aria-describedby', 'sticker-hint');
     const art = new Image();
-    art.src = './assets/stickers/' + goal.id + '.webp';
+    art.src = './assets/stickers/' + goal.id + '.webp?v=foil';
     art.alt = '';
     art.draggable = false;
     button.append(art);
