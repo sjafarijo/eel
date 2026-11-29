@@ -105,6 +105,41 @@
     if (mic) muteUntil = performance.now() + 180;
   });
 
+  document.addEventListener('aquarium:care-sound', async event => {
+    const context = effectContext;
+    if (!context || document.hidden) return;
+    const suction = event.detail === 'suction';
+    if (suction && context.state !== 'running') return;
+    try {
+      if (context.state !== 'running') await context.resume();
+    } catch (_) { return; }
+    if (document.hidden) return;
+    const start = context.currentTime;
+    const bursts = suction ? [[0, 0.12, 740, 255, 0.022]] : [
+      [0, 0.043, 2500, 1700, 0.031], [0.055, 0.036, 3000, 1600, 0.024],
+      [0.104, 0.040, 2600, 1400, 0.020], [0.215, 0.105, 1150, 295, 0.029]
+    ];
+    for (const [delay, duration, high, low, volume] of bursts) {
+      const at = start + delay;
+      const source = context.createBufferSource();
+      source.buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+      const samples = source.buffer.getChannelData(0);
+      for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+      const filter = context.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = suction ? 2.6 : 1.1;
+      filter.frequency.setValueAtTime(high, at);
+      filter.frequency.exponentialRampToValueAtTime(low, at + duration);
+      const envelope = context.createGain();
+      envelope.gain.setValueAtTime(0.0001, at);
+      envelope.gain.linearRampToValueAtTime(volume, at + 0.009);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+      source.connect(filter).connect(envelope).connect(context.destination);
+      source.start(at);
+    }
+    if (mic) muteUntil = Math.max(muteUntil, performance.now() + (suction ? 155 : 360));
+  });
+
   // Estimate a periodic pitch using a small sample window kept in memory.
   function tone(samples, sampleRate) {
     const stride = 4;

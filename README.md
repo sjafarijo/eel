@@ -10,6 +10,7 @@ Stroke gently near his head with a finger or cursor. He usually stays close to h
 | --- | --- |
 | LED switch | Light or dim the tank. |
 | Thermometer and pH strip | Drag vertically or use arrow keys. Both affect the eel. |
+| Food jar | Tap, click, or press Enter to sprinkle a pinch near the eel’s current rock opening. |
 | Shell | Pick it up to get his attention. Drag it into the water for a splash, or activate it to drop it in a preset spot. |
 | Marker | Select it, then draw on the glass with your finger or cursor. Select it again to set it down. |
 | Sponge | Drag it across the glass to wipe any ink it touches. Activate it to wipe the whole glass. |
@@ -21,6 +22,14 @@ On the first reopening after a shell drop, the shell turns up somewhere else. Th
 Humming is optional. Once the browser grants permission, the tank listens while the page is visible and processes short patterns on-device. It saves no audio. The browser controls permission and shows its own microphone indicator. Water effects work independently of the microphone.
 
 Look along the sand for two shrimp. Each scoops toward its mouth in its own rhythm, with occasional antenna twitches and still holds. They sometimes wander, climb, or swim. When they bump into one another, both stop briefly with little question marks and then pick up where they left off. The books sit outside the glass.
+
+## Feeding and cleaning
+
+The jar sits beside the tank. A pinch drifts down toward the rock, and the eel sometimes takes a flake from shelter. Hunger first sets in after about five minutes. If he goes unfed longer, he tends to tuck back or ignore attention. A meal helps his mood and adds only a little trust. The eel and the sucker fish can always recover from neglect.
+
+The eel usually leaves a few little marks near the rock every five minutes, with extra marks after a meal. The sucker fish alternates between drifting along the glass, sucking, and sitting completely still. It sometimes clears a mark during a cleaning pass. Marks and a little cloudy buildup accumulate when it falls behind.
+
+Hunger, pending food, digestion, droppings, and cleaning are saved in this browser profile along with a timestamp. Reopening the aquarium advances from the last saved time, including when the tab was closed. The simulator processes events in order and splits very long absences across updates so the page stays responsive. There is no account sign-in or cross-device synchronization. The saved state is a versioned record of environmental conditions and timers, separate from the player’s stickers and lab settings.
 
 ## Stickers on the notebook
 
@@ -43,6 +52,8 @@ python3 -m http.server 8000
 3. Change **Behavioral weights** to make actions more or less competitive. Setting a weight to zero disables selection of that action. **Recovery rates** control how quickly each internal variable returns to its usual level.
 4. **Save draft** keeps an experiment in this browser. **Reset draft** loads the original parameters in the lab. **Apply to aquarium** publishes the current configuration to the tank in this browser. To restore the aquarium defaults, reset the draft and apply it.
 
+In **Food and cleaning**, tune hunger and droppings intervals, cleaning frequency and efficiency, appetite, and grumpiness. **Stimulus effects** includes hunger, dirty water, food entering water, and eating. Enter minutes and choose **Simulate absence** to advance the preview without touching the playable tank. **Reset preview tank condition** starts a clean preview at normal time. Apply saves care settings for future play in the current browser and keeps the existing tank condition.
+
 The lab uses the same aquarium and engine. The preview has its own shell, water settings, drawings, and internal state. Use the stimulus controls to simulate humming or spoken phrases in the lab.
 
 ## Put it on GitHub Pages
@@ -63,6 +74,7 @@ The lab uses the same aquarium and engine. The preview has its own shell, water 
 | `js/creatures/shrimp.js`, `js/shrimp-scene.js` | Independent shrimp behavior and its sprite rendering |
 | `js/aquarium.js`, `js/session.js` | Tank input, clock, and live-preview isolation |
 | `js/lab.js`, `js/wall.js`, `js/sound.js` | Instruments and shell, glass ink, and audio |
+| `js/behavior/care-model.js`, `js/care-scene.js`, `assets/care/` | Elapsed-time care simulation, food and cleaning scene, and jar and sucker fish art |
 | `js/stickers.js`, `assets/stickers/` | Sticker goals, visible-tab timers, saved placement, and foil artwork |
 | `lab.html`, `lab.css`, `js/developer-lab.js` | Developer lab interface |
 

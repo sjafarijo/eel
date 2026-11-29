@@ -86,6 +86,7 @@
     let tilt = 0;
     let followX = 0;
     let followY = 0;
+    let mealReadiness = 0.8;
     let noseAngle = 0;
     let phase = between(0, 2 * Math.PI);
     const rhythm = between(1.75, 3.2);
@@ -160,7 +161,7 @@
       const motion = trip ? {
         action: trip.action, age: trip.age, paused: trip.hesitateFor > 0, reversing: trip.reverse
       } : {};
-      const { decision, orient, reach: approach, ease: calm, energy, stimulation } = mind.tick(input, motion);
+      const { decision, orient, reach: approach, ease: calm, energy, stimulation, grumpy = 0 } = mind.tick(input, motion);
 
       recovery = Math.max(0, recovery - delta);
       shiver = Math.max(0, shiver - delta * 2.9);
@@ -193,11 +194,14 @@
       const route = trip ? travel(delta) : exits[side];
       const axis = route.axis ?? (side ? 1 : -1);
       const away = gestureTime > 0 && gestureMode === 'away';
-      const dx = target ? target.x - route.x : 0;
-      const dy = target ? target.y - route.y : 0;
-      const watching = target && !recovery && !trip && !input.startled && !input.annoyed
+      mealReadiness = trip || recovery ? 0 : clamp(0.55 + calm * 0.42 - (config?.traits?.shyness ?? 0.67) * 0.20, 0, 1);
+      const bait = !trip && !recovery && input.care?.food;
+      const attentionTarget = bait || target;
+      const dx = attentionTarget ? attentionTarget.x - route.x : 0;
+      const dy = attentionTarget ? attentionTarget.y - route.y : 0;
+      const watching = attentionTarget && !recovery && !trip && !input.startled && !input.annoyed
         && (away || Math.hypot(dx, dy / RATIO) < 0.135);
-      const interest = watching ? (0.37 + 0.63 * calm) * (away ? 1 : 0.66 + attention * 0.34) : 0;
+      const interest = bait && watching ? 0.85 : watching ? (0.37 + 0.63 * calm) * (away ? 1 : 0.66 + attention * 0.34) : 0;
       // Lean toward the point of contact while keeping the body anchored in shelter.
       followX = ease(followX, clamp(dx * 0.55, -0.031, 0.031) * interest, 3.5, delta);
       followY = ease(followY, clamp(dy * 0.6, -0.050, 0.050) * interest, 3.5, delta);
@@ -207,7 +211,10 @@
       const wavyGesture = gestureTime > 0 && gestureMode === 'wave';
       const sway = reducedMotion ? 0 : (0.14 + attention) * Math.sin(phase * 0.82 + Math.sin(phase * 0.38) * 0.7);
       const tuck = reducedMotion ? 0 : attention * Math.max(0, Math.sin(phase * 0.55 - 0.8)) ** 2;
-      const peek = trip ? 0 : reach * 0.028 - shiver * 0.024 - tuck * 0.012 + orient * 0.008;
+      const grumpyTuck = reducedMotion ? 0 : grumpy * Math.max(0, Math.sin(phase * 0.43)) ** 3;
+      const nibble = reducedMotion || trip || recovery || !input.care?.nibble ? 0 : 0.004 * Math.sin(phase * 13);
+      const peek = trip ? 0 : reach * 0.028 - shiver * 0.024 - tuck * 0.012 + orient * 0.008
+        - grumpyTuck * 0.012 + (bait ? 0.009 : 0) + nibble;
       position = {
         x: route.x + axis * peek + followX,
         y: route.y - reach * 0.014 + shiver * 0.028 + followY + sway * 0.006
@@ -230,13 +237,15 @@
       }
       const wave = reducedMotion ? 0 : clamp(Math.round(attention * 6 + (trip ? 5 : 0) + (wavyGesture ? 2 : 0)), 0, 10);
       draw({ ...position, pose, angle: reducedMotion ? 0 : noseAngle + tilt + sway * 2.5,
-        wave, phase, contraction: tuck * 0.065 - Math.max(0, axis * followX) * 2,
+        wave, phase, contraction: tuck * 0.065 + grumpyTuck * 0.055 - Math.max(0, axis * followX) * 2,
         submerged: hidden > 0.5 });
     }
 
     return {
       tick, head: () => position, homeHead: () => exits[side],
-      snapshot: mind.snapshot, configure: mind.reconfigure
+      mealReadiness: () => mealReadiness,
+      snapshot: mind.snapshot,
+      configure(next) { config = next; mind.reconfigure(next); }
     };
   }
 

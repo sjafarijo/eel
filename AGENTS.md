@@ -42,6 +42,8 @@ From the project root, run `python3 -m http.server 8000`. Use `/` for the aquari
 
 **Stickers.** `js/stickers.js` owns the goal definitions, visible-tab timers, weed growth, and placement in normalized paper coordinates. It records one entry per goal in `aquarium-stickers-v1` using browser storage. Eel emergence and disturbances are signaled by the aquarium, and the sound module plays the placement effect. The lab preview skips this module.
 
+**Care simulation.** `js/behavior/care-model.js` advances a timestamped environmental snapshot with a persisted random seed. `js/care-scene.js` provides local persistence, visual feedback, and care inputs for the eel. Keep the lab preview isolated, use the same elapsed-time model for absence, and keep all visual randomness out of the persisted simulation.
+
 ## Eel behavior
 
 ### State and tuning
@@ -101,7 +103,6 @@ These current-build limitations are grounded in the source or prior verification
 | Notebook page | Add a more realistic dotted-paper surface with visible page edges while retaining the transparent water and handmade composition. |
 | Eel contact and movement | Give the eel a cheek-specific response to gentle repeated stroking. Bring out subtle contractions, sway, blinks and hesitant, limited sinuous emergence. Make his directional following easier to read while keeping his shyness and the rarity of a full exit. |
 | Tactile feedback | Hand-drawn finger cursor. Add subtle local ripples, a slight bend or indentation where the eel is stroked, delayed sway, and very soft watery rubbing/swish sound shaped by motion and rhythm. Use Web Audio with the existing unlock and optional-mic behavior. |
-| Feeding, waste and cleaning | Add a food jar and food particles. The eel gets hungry about every five minutes, grows grumpy if unfed, and gains a modest amount of trust when fed. Waste appears near the rock about every five minutes, increases with feeding, and accumulates until cleaned. Add a sucker fish on the front glass with an opening/closing suction mouth that cleans the tank. How the timers and cleaning interact is still to be designed. |
 | Five-book stack | Keep *Eel Attachment to Rocks*, *Shy Eels*, and *My Eel Never Comes Out*. Add *How to Get Your Eel Out from Behind Its Rock* and *Eel Reproduction: World’s Biggest Mystery*. Keep the stack small, outside the water, and hand-lettered. |
 | Second rock and partner decision | One partner proposes a new rock and the other accepts or rejects via hand-drawn controls. An accepted rock goes opposite the original and is larger, darker, and more indented. The eel avoids it, shows distress, sinks, and has visible thoughts. A browser-local interaction can be prototyped on the current stack. A real two-device approval flow needs shared state and a separate hosting/data decision. |
 

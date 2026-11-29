@@ -2,6 +2,7 @@
   'use strict';
 
   const schema = window.EelConfig;
+  const care = window.AquariumCareModel;
   const session = window.AquariumSession;
   const preview = document.querySelector('#preview');
   const status = document.querySelector('#config-status');
@@ -10,6 +11,7 @@
   const get = id => document.getElementById(id);
   const available = { trait: get('traits'), effects: get('effects'), weights: get('weights'), recovery: get('recovery') };
   const applied = schema.read(session.storage, schema.appliedKey);
+  let careDraft = care.normalize(care.read(session.storage, care.draftKey, care.read(session.storage, care.appliedKey)));
   let draft = schema.read(session.storage, schema.draftKey, applied);
   let syncPending = false;
   let lastAction = '';
@@ -20,7 +22,7 @@
   }
 
   function sync() {
-    send('aquarium-lab-config', { config: draft });
+    send('aquarium-lab-config', { config: draft, care: careDraft });
   }
 
   function scheduleSync() {
@@ -76,6 +78,9 @@
     buildSection('weights', available.weights, schema.actions, 2);
     buildSection('recovery', available.recovery, schema.variables, 3);
     buildEffects();
+    get('care-settings').replaceChildren(...Object.entries(care.fields).map(([key, field]) =>
+      slider(field.label, careDraft[key], field.range, field.range[2] < 1 ? 2 : 0, value => { careDraft[key] = value; })
+    ));
   }
 
   function readings(target, labels, max) {
@@ -102,6 +107,10 @@
   const impulseRows = readings(get('impulse-readings'), schema.actions, 2.5);
 
   function update(data) {
+    if (data.care) {
+      const { hunger, waste, meals, cleaned, nextWaste, nextSweep } = data.care;
+      get('care-readings').textContent = `Hunger ${hunger.toFixed(2)} / 3 · Droppings ${waste} / ${care.maxWaste} · Meals ${meals} · Cleaned ${cleaned} · Next dropping in ${Math.ceil(nextWaste)} s · Next sweep in ${Math.ceil(nextSweep)} s`;
+    }
     if (data.action !== lastAction) {
       active.textContent = schema.actions[data.action] ?? 'At the rock';
       lastAction = data.action;
@@ -137,11 +146,13 @@
   });
 
   get('save-draft').addEventListener('click', () => {
-    const saved = schema.write(session.storage, schema.draftKey, draft);
+    const saved = schema.write(session.storage, schema.draftKey, draft)
+      && care.write(session.storage, care.draftKey, careDraft);
     status.textContent = saved ? 'Draft saved in this browser.' : 'This browser could not save the draft.';
   });
   get('reset-draft').addEventListener('click', () => {
     draft = schema.normalize();
+    careDraft = care.normalize();
     buildControls();
     sync();
     status.textContent = 'Preview reset to the original settings.';
@@ -150,10 +161,22 @@
   if (portableFile) status.textContent = 'Serve the folder on localhost or open the published site to apply settings across pages.';
   get('apply-config').addEventListener('click', () => {
     if (portableFile) return;
-    const saved = schema.write(session.storage, schema.appliedKey, draft);
-    if (saved) schema.write(session.storage, schema.draftKey, draft);
+    const saved = schema.write(session.storage, schema.appliedKey, draft)
+      && care.write(session.storage, care.appliedKey, careDraft);
+    if (saved) {
+      schema.write(session.storage, schema.draftKey, draft);
+      care.write(session.storage, care.draftKey, careDraft);
+    }
     status.textContent = saved ? 'Applied to the aquarium in this browser.' : 'This browser could not apply the settings.';
   });
+
+  get('simulate-absence').addEventListener('click', () => {
+    const minutes = get('absence-minutes');
+    if (!minutes.reportValidity()) return;
+    sync();
+    send('aquarium-lab-absence', { seconds: minutes.valueAsNumber * 60 });
+  });
+  get('reset-care').addEventListener('click', () => send('aquarium-lab-care-reset'));
 
   window.addEventListener('message', event => {
     if (event.source !== preview.contentWindow || !session.sameOrigin(event) || !event.data) return;

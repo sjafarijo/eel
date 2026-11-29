@@ -7,18 +7,20 @@
   <meta name="theme-color" content="#f5efdf">
   <title>Shared Aquarium</title>
   <link rel="icon" href="./assets/eel/still.webp" type="image/webp">
-  <link rel="stylesheet" href="./style.css?v=sticker-foil">
+  <link rel="stylesheet" href="./style.css?v=aquarium-care">
   <script src="./js/session.js" defer></script>
-  <script src="./js/behavior/eel-config.js" defer></script>
+  <script src="./js/behavior/eel-config.js?v=aquarium-care" defer></script>
   <script src="./js/behavior/engine.js" defer></script>
-  <script src="./js/behavior/eel-mind.js" defer></script>
+  <script src="./js/behavior/eel-mind.js?v=aquarium-care" defer></script>
   <script src="./js/creatures/eel-drawing.js?v=eel-cheek" defer></script>
-  <script src="./js/creatures/eel.js?v=stickers-shrimp" defer></script>
+  <script src="./js/creatures/eel.js?v=aquarium-care" defer></script>
   <script src="./js/drag-tool.js" defer></script>
   <script src="./js/wall.js" defer></script>
   <script src="./js/lab.js" defer></script>
-  <script src="./js/sound.js?v=stickers-shrimp" defer></script>
-  <script src="./js/aquarium.js?v=stickers-shrimp" defer></script>
+  <script src="./js/sound.js?v=aquarium-care" defer></script>
+  <script src="./js/behavior/care-model.js" defer></script>
+  <script src="./js/care-scene.js" defer></script>
+  <script src="./js/aquarium.js?v=aquarium-care" defer></script>
   <script src="./js/creatures/shrimp.js?v=stickers-shrimp" defer></script>
   <script src="./js/shrimp-scene.js?v=stickers-shrimp" defer></script>
   <script src="./js/stickers.js?v=foil" defer></script>
@@ -53,6 +55,9 @@
           <img class="rock" src="./assets/rock.webp" alt="" draggable="false">
           <span class="shrimp shrimp-hook"></span>
           <span class="shrimp shrimp-curl"></span>
+          <span class="care-dirt"></span>
+          <span class="care-food"></span>
+          <span class="sucker-fish"></span>
         </span>
       </button>
 
@@ -68,6 +73,9 @@
       <button class="lamp-switch" id="lamp" type="button" aria-label="Switch LED off" aria-pressed="true">
         <img src="./assets/switch-on.webp" class="when-lit" alt="" draggable="false">
         <img src="./assets/switch-off.webp" class="when-dim" alt="" draggable="false">
+      </button>
+      <button class="instrument" id="food-jar" type="button" aria-label="Sprinkle eel food">
+        <img src="./assets/care/food-jar.webp" alt="" draggable="false">
       </button>
       <div class="glass-gauges" role="group" aria-label="Water instruments">
         <label class="glass-gauge thermostat">

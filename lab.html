@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eel behavior lab</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=aquarium-care">
   <link rel="stylesheet" href="./lab.css">
   <script src="./js/session.js" defer></script>
-  <script src="./js/behavior/eel-config.js" defer></script>
-  <script src="./js/developer-lab.js" defer></script>
+  <script src="./js/behavior/eel-config.js?v=aquarium-care" defer></script>
+  <script src="./js/behavior/care-model.js" defer></script>
+  <script src="./js/developer-lab.js?v=aquarium-care" defer></script>
 </head>
 <body class="lab-page">
   <main class="lab">
@@ -27,6 +28,7 @@
         </div>
         <section class="lab-sheet lab-readings">
           <h2>Live readings</h2>
+          <p id="care-readings" class="lab-hint"></p>
           <p id="active-impulse" class="active-impulse">Waiting for the preview</p>
           <div class="lab-readings-grid">
             <div>
@@ -64,6 +66,15 @@
           <summary>Recovery rates</summary>
           <p class="lab-hint">How quickly each variable drifts back to its usual level.</p>
           <div id="recovery"></div>
+        </details>
+
+        <details class="lab-section">
+          <summary>Food and cleaning</summary>
+          <div id="care-settings"></div>
+          <p class="lab-hint">Hunger starts at 1. Advance the preview’s clock to see how the tank changes while you’re away.</p>
+          <label>Minutes away <input id="absence-minutes" type="number" min="1" max="43200" step="1" value="30" required></label>
+          <button id="simulate-absence" type="button">Simulate absence</button>
+          <button id="reset-care" type="button">Reset preview tank condition</button>
         </details>
 
         <footer class="lab-section lab-actions">

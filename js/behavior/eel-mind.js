@@ -20,6 +20,7 @@
       const phFit = 1 - Math.abs(conditions.ph - config.water.ph) / config.water.phTolerance;
       const warmth = 1 - Math.abs(conditions.temperature - config.water.temperature) / config.water.temperatureTolerance;
       const inputs = [
+        ['hunger', grumpiness(input.care)], ['dirt', input.care?.dirt ?? 0],
         ['presence', near ? 1 : 0],
         ['stroke', near ? stroke.strength : 0],
         ['repeated-stroke', near && stroke.repeated ? stroke.strength : 0],
@@ -43,7 +44,11 @@
       orient = clamp(orient * Math.exp(-delta * 1.65) + noticed, 0, 1);
     }
 
-    function candidates(motion) {
+    function grumpiness(care) {
+      return care ? clamp((care.hunger - 1) / 2, 0, 1) * care.grump : 0;
+    }
+
+    function candidates(motion, grumpy) {
       const { trust, anxiety, curiosity, stimulation, energy } = engine.values;
       const { shyness, attachment } = config.traits;
       const { action: underway, age = 0 } = motion;
@@ -55,24 +60,24 @@
       return {
         shelter: {
           available: !underway,
-          score: 0.53 + shyness * 0.38 + attachment * 0.26 + anxiety * 0.48
+          score: 0.53 + grumpy * 0.55 + shyness * 0.38 + attachment * 0.26 + anxiety * 0.48
             + (1 - energy) * 0.24 - trust * 0.55 - curiosity * 0.41
         },
         investigate: {
           available: !underway && anxiety < 0.63,
-          score: 0.31 + curiosity * 0.83 + trust * 0.37 + stimulation * 0.13 - anxiety * 0.67 - shyness * 0.15
+          score: 0.31 - grumpy * 0.28 + curiosity * 0.83 + trust * 0.37 + stimulation * 0.13 - anxiety * 0.67 - shyness * 0.15
         },
         peek: {
           available: peeking || (ready && curiosity > 0.39 && trust + curiosity > 0.78),
           continuing: peeking,
-          score: 0.12 + trust * 1.03 + curiosity * 0.88 + energy * 0.30 - anxiety * 0.94
+          score: 0.12 - grumpy * 0.36 + trust * 1.03 + curiosity * 0.88 + energy * 0.30 - anxiety * 0.94
             - shyness * 0.38 - attachment * 0.31 + (peeking ? 0.39 : 0)
         },
         swim: {
           available: swimming || (ready && energy > 0.53 && anxiety < 0.33
             && (trust > 0.62 && curiosity > 0.62 || curiosity > 0.79)),
           continuing: swimming,
-          score: 0.03 + trust * 1.12 + curiosity * 0.94 + energy * 0.80 - anxiety * 1.18
+          score: 0.03 - grumpy * 0.48 + trust * 1.12 + curiosity * 0.94 + energy * 0.80 - anxiety * 1.18
             - shyness * 0.61 - attachment * 0.51 - stimulation * 0.34 + (swimming ? 0.48 : 0)
         },
         hesitate: {
@@ -94,7 +99,8 @@
       sense(input, motion);
       settle = Math.max(0, settle - delta);
       nextDecision -= delta;
-      engine.score(candidates(motion));
+      const grumpy = grumpiness(input.care);
+      engine.score(candidates(motion, grumpy));
 
       let decision = null;
       const startled = input.startled || input.annoyed || input.stimuli?.some(id => id === 'startle' || id === 'taps');
@@ -121,10 +127,10 @@
 
       const { trust, curiosity, anxiety, stimulation, energy } = engine.values;
       return {
-        decision, orient,
+        decision, orient, grumpy,
         reach: clamp((trust * 0.66 + curiosity * 0.62 - anxiety * 0.70 - 0.33)
           + (action === 'investigate' ? 0.33 : 0) + orient * 0.42, 0, 1),
-        ease: clamp(1 - anxiety * 1.25, 0, 1),
+        ease: clamp(1 - anxiety * 1.25 - grumpy * 0.25, 0, 1),
         energy,
         stimulation
       };

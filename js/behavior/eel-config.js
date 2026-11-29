@@ -36,6 +36,10 @@
     quiet: rate('Undisturbed time', { curiosity: 0.032, stimulation: -0.011, energy: 0.009 }),
     sheltering: rate('Resting by the rock', { energy: 0.013, anxiety: -0.012 }),
     swimming: rate('Spending energy outside', { energy: -0.030, stimulation: -0.020, curiosity: -0.018 }),
+    hunger: rate('Grumpiness from hunger', { anxiety: 0.015, curiosity: -0.027, energy: -0.005 }, 0.45),
+    dirt: rate('Dirty water', { anxiety: 0.025, stimulation: 0.009 }, 0.34),
+    'food-in-water': impulse('Food enters water', { curiosity: 0.009, stimulation: 0.024 }),
+    'ate-food': impulse('Ate a pellet', { trust: 0.018, stimulation: -0.015, energy: 0.035 }),
     finishing: impulse('Returning to the rock', { curiosity: -0.19, anxiety: -0.04, stimulation: -0.08 })
   };
 

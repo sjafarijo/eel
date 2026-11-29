@@ -556,3 +556,68 @@ body {
   .goal-sticker::after { animation: none; }
   .waiting-weeds { transition: none; }
 }
+
+#food-jar {
+  position: absolute;
+  left: 0;
+  bottom: 6%;
+  width: var(--switch-space);
+  min-width: 0;
+  padding: 0 4px 0 0;
+}
+
+#food-jar img {
+  width: min(100%, 32px);
+}
+
+#food-jar[aria-disabled="true"] img {
+  opacity: 0.72;
+}
+
+.care-dirt,
+.care-food {
+  position: absolute;
+  inset: 0;
+}
+
+.care-dirt::before {
+  content: '';
+  position: absolute;
+  inset: 41% 5% 8% 11%;
+  background:
+    radial-gradient(ellipse at 75% 92%, #7c6841 0%, transparent 65%),
+    radial-gradient(ellipse at 31% 70%, #7e79483d, transparent 47%);
+  opacity: var(--haze, 0);
+}
+
+.care-dropping,
+.care-flake {
+  position: absolute;
+  width: clamp(4px, 1.1%, 10px);
+  aspect-ratio: 1.45;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  background: url('./assets/care/dropping.webp') center / contain no-repeat;
+  opacity: 0.68;
+}
+
+.care-flake {
+  width: clamp(4px, 0.8%, 8px);
+  background-image: url('./assets/care/flake.webp');
+}
+
+.sucker-fish {
+  position: absolute;
+  width: clamp(23px, 4.1%, 37px);
+  aspect-ratio: 38 / 72;
+  transform-origin: 50% 23%;
+  transform: translate(-50%, -23%) rotate(var(--fish-angle, 0deg));
+  background: url('./assets/care/sucker.webp') 0 center / 200% 100% no-repeat;
+}
+
+.sucker-fish[data-sucking="true"] {
+  background-position-x: 100%;
+}
+
+.tank[data-dim="true"] .sucker-fish {
+  opacity: 0.78;
+}

@@ -217,6 +217,7 @@
       target: point ? {x:(point.x-bounds.left)/bounds.width,y:(point.y-bounds.top)/bounds.height} : null,
       reducedMotion: reducedMotion.matches,
       conditions: window.AquariumLab.conditions(),
+      care: window.AquariumCare.eel(eel.homeHead(), eel.mealReadiness()),
       stimuli,
       probe: probe && now < probe.end ? probe.id : null
     });
@@ -224,7 +225,7 @@
     annoyed = false;
     stimuli = [];
     if (session.preview && now - lastReport >= 145) {
-      window.parent.postMessage({ type: 'aquarium-lab-readings', readings: eel.snapshot() }, session.targetOrigin);
+      window.parent.postMessage({ type: 'aquarium-lab-readings', readings: { ...eel.snapshot(), care: window.AquariumCare.readings() } }, session.targetOrigin);
       lastReport = now;
     }
   }
