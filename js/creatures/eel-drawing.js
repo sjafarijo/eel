@@ -20,6 +20,7 @@
     const strips = buffer.getContext('2d');
     const padding = 10;
     let previousDraw;
+    let cheek;
 
     function draw({ x, y, axis, spine, pose, angle, wave, phase, contraction, submerged }) {
       const image = cels[pose];
@@ -59,12 +60,22 @@
 
       const pivotX = width * 0.075;
       const pivotY = height * 0.65;
+      const facing = axis > 0 ? -1 : 1;
+      const radians = angle * Math.PI / 180;
+      // The cheek sits between the mouth and the eye in the existing cels.
+      const cheekX = (24 * scale - pivotX) * facing * (1 - contraction);
+      const cheekY = (68 * scale - pivotY) * (1 + contraction * 0.22);
+      cheek = {
+        x: x + (cheekX * Math.cos(radians) - cheekY * Math.sin(radians)) / canvas.width,
+        y: y + (cheekX * Math.sin(radians) + cheekY * Math.cos(radians)) / canvas.height,
+        radiusX: 14 * scale / canvas.width,
+        radiusY: 9 * scale / canvas.height
+      };
       if (spine) drawAlongSpine(drawing, spine, x, y, axis, scale, pivotX, pivotY, extraY, angle, contraction);
       else {
         context.save();
         context.translate(x * canvas.width, y * canvas.height);
-        context.rotate(angle * Math.PI / 180);
-        const facing = axis > 0 ? -1 : 1;
+        context.rotate(radians);
         context.scale(facing * (1 - contraction), 1 + contraction * 0.22);
         context.drawImage(drawing, -pivotX, -pivotY - extraY, width, height + extraY * 2);
         context.restore();
@@ -106,7 +117,7 @@
       }
     }
 
-    return { draw, home, rightHome };
+    return { draw, home, rightHome, cheek: () => previousDraw === 'hidden' ? null : cheek };
   }
 
   window.AquariumDrawings = { ...window.AquariumDrawings, eel: eelDrawing };

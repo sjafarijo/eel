@@ -6,9 +6,10 @@
   const world = tank.querySelector('.world');
   const session = window.AquariumSession;
   const behaviorConfig = window.EelConfig;
+  const drawing = window.AquariumDrawings.eel(world);
   document.documentElement.classList.toggle('lab-preview', session.preview);
   const eel = window.AquariumCreatures.eel({
-    ...window.AquariumDrawings.eel(world),
+    ...drawing,
     config: session.preview ? behaviorConfig.normalize() : behaviorConfig.read(session.storage, behaviorConfig.appliedKey),
     splash: () => document.dispatchEvent(new CustomEvent('aquarium:splash', { detail: 'eel' }))
   });
@@ -31,7 +32,7 @@
 
   if (session.preview) {
     document.querySelector('#tank-hint').textContent =
-      'Stroke gently near the eel’s head, or press Enter or Space to stay with him.';
+      'Stroke gently back and forth on the eel’s cheek, or press Enter or Space to stay with him.';
     const notebook = document.querySelector('.notebook');
     const reportHeight = () => window.parent.postMessage({
       type: 'aquarium-lab-height', height: Math.ceil(notebook.getBoundingClientRect().height)
@@ -82,26 +83,28 @@
 
   function stroking(now) {
     const last = trail.at(-1);
-    if (!last || !nearEel(point) || now - last.time > 360) return { strength: 0, repeated: false };
+    if (!last || !nearEel(point) || now - last.time > 360) return { strength: 0, repeated: false, cheek: 0 };
 
     let first = last;
     let length = 0;
+    let cheekLength = 0;
     for (let index = trail.length - 2; index >= 0; index--) {
       const sample = trail[index];
       const seconds = (first.time - sample.time) / 1000;
       const step = Math.hypot(first.x - sample.x, first.y - sample.y);
       if (last.time - sample.time > 2100 || seconds > 0.50 || step / seconds > 200 || !nearEel(sample)) break;
       length += step;
+      if (first.cheek && sample.cheek) cheekLength += step;
       first = sample;
     }
 
-    if (length < 2) return { strength: 0, repeated: false };
+    if (length < 2) return { strength: 0, repeated: false, cheek: 0 };
     const seconds = (last.time - first.time) / 1000;
     const displacement = Math.hypot(last.x - first.x, last.y - first.y);
-    return {
-      strength: Math.min(1, length / (seconds * 32)),
-      repeated: length >= 10 && displacement < length * 0.65
-    };
+    const repeated = length >= 8 && displacement < length * 0.65;
+    const cheek = point.cheek && repeated ? cheekLength / length : 0;
+    const pace = Math.min(1, length / (seconds * 32));
+    return { strength: pace * (0.45 + 0.55 * cheek), repeated, cheek: pace * cheek };
   }
 
   function measure() {
@@ -120,8 +123,19 @@
     return point && (isNear(point, eel.head()) || isNear(point, eel.homeHead()));
   }
 
+  function onCheek(point) {
+    const cheek = drawing.cheek();
+    if (!cheek) return false;
+    const x = point.x - bounds.left - cheek.x * bounds.width;
+    const y = point.y - bounds.top - cheek.y * bounds.height;
+    const radiusX = Math.max(7, bounds.width * cheek.radiusX);
+    const radiusY = Math.max(5, bounds.height * cheek.radiusY);
+    return Math.hypot(x / radiusX, y / radiusY) <= 1;
+  }
+
   function follow(event) {
     const next = { x: event.clientX, y: event.clientY, time: performance.now(), id: event.pointerId };
+    next.cheek = onCheek(next);
     if (point?.id !== next.id) {
       trail = [next];
       point = motionOrigin = next;
@@ -170,6 +184,7 @@
     if (event.type === 'pointerup') follow(event);
     activePointer = null;
     point = null;
+    trail = [];
   }
 
   tank.addEventListener('pointerup', endContact);

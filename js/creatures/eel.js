@@ -86,6 +86,7 @@
     let tilt = 0;
     let followX = 0;
     let followY = 0;
+    let noseAngle = 0;
     let phase = between(0, 2 * Math.PI);
     const rhythm = between(1.75, 3.2);
     let trip;
@@ -124,7 +125,9 @@
 
     function travel(delta) {
       const last = trip.points.at(-1);
-      const speed = trip.reverse ? -4.1 : trip.hesitateFor > 0 ? -0.42 : 1;
+      const emergence = clamp(trip.age / 1.6, 0, 1);
+      const speed = trip.reverse ? -4.1 : trip.hesitateFor > 0 ? -0.42
+        : 0.48 + 0.52 * emergence;
       trip.hesitateFor = Math.max(0, trip.hesitateFor - delta);
       trip.age = clamp(trip.age + speed * delta, 0, last[0]);
       if (trip.trail && !trip.reverse && !trip.splashed && trip.age >= trip.splashAt) {
@@ -167,7 +170,8 @@
         beginTrip(decision.action);
       }
 
-      const movement = recovery ? 0 : Math.max(stroke.strength * (0.38 + calm * 0.62), orient * 0.73);
+      const movement = recovery ? 0 : Math.max(stroke.cheek ?? 0,
+        stroke.strength * (0.38 + calm * 0.62), orient * 0.73);
       attention = ease(attention, movement, 5.5, delta);
       const encouragement = !trip && !recovery ? approach : 0;
       reach = ease(reach, encouragement, encouragement > reach ? 1.7 : 2.7, delta);
@@ -178,19 +182,25 @@
         gestureTime = canFollow ? 1.4 : 1.2;
       }
       const canTilt = gestureTime > 0 && gestureMode === 'circle';
-      const follows = gestureTime > 0 && gestureMode === 'away' && target && !recovery;
       tilt = ease(tilt, canTilt ? -6 : 0, 2, delta);
-      const head = position;
-      followX = ease(followX, follows ? clamp((target.x - head.x) * 0.2, -0.015, 0.015) : 0, 3, delta);
-      followY = ease(followY, follows ? clamp((target.y - head.y) * 0.2, -0.012, 0.012) : 0, 3, delta);
-
       const route = trip ? travel(delta) : exits[side];
       const axis = route.axis ?? (side ? 1 : -1);
+      const away = gestureTime > 0 && gestureMode === 'away';
+      const dx = target ? target.x - route.x : 0;
+      const dy = target ? target.y - route.y : 0;
+      const watching = target && !recovery && !trip && !input.startled && !input.annoyed
+        && (away || Math.hypot(dx, dy / RATIO) < 0.135);
+      const interest = watching ? (0.37 + 0.63 * calm) * (away ? 1 : 0.66 + attention * 0.34) : 0;
+      // Lean toward the point of contact while keeping the body anchored in shelter.
+      followX = ease(followX, clamp(dx * 0.55, -0.031, 0.031) * interest, 3.5, delta);
+      followY = ease(followY, clamp(dy * 0.6, -0.050, 0.050) * interest, 3.5, delta);
+      noseAngle = ease(noseAngle, axis * clamp(dy * 140, -13, 13) * interest, 3.8, delta);
+
       phase += delta * (rhythm + attention * 1.65 + stimulation * 0.35 + (trip ? 2.15 : 0));
       const wavyGesture = gestureTime > 0 && gestureMode === 'wave';
-      const sway = reducedMotion ? 0 : attention * Math.sin(phase * 0.82 + Math.sin(phase * 0.38) * 0.7);
+      const sway = reducedMotion ? 0 : (0.14 + attention) * Math.sin(phase * 0.82 + Math.sin(phase * 0.38) * 0.7);
       const tuck = reducedMotion ? 0 : attention * Math.max(0, Math.sin(phase * 0.55 - 0.8)) ** 2;
-      const peek = trip ? 0 : reach * 0.028 - shiver * 0.024 - tuck * 0.0035 + orient * 0.008;
+      const peek = trip ? 0 : reach * 0.028 - shiver * 0.024 - tuck * 0.012 + orient * 0.008;
       position = {
         x: route.x + axis * peek + followX,
         y: route.y - reach * 0.014 + shiver * 0.028 + followY + sway * 0.006
@@ -211,9 +221,10 @@
       } else if (!reducedMotion && (trip || wavyGesture)) {
         pose = frames[Math.floor(phase * 0.8) % frames.length];
       }
-      const wave = reducedMotion ? 0 : clamp(Math.round(attention * 4 + (trip ? 5 : 0) + (wavyGesture ? 2 : 0)), 0, 10);
-      draw({ ...position, pose, angle: reducedMotion ? 0 : tilt + sway * 1.4,
-        wave, phase, contraction: tuck * 0.036, submerged: hidden > 0.5 });
+      const wave = reducedMotion ? 0 : clamp(Math.round(attention * 6 + (trip ? 5 : 0) + (wavyGesture ? 2 : 0)), 0, 10);
+      draw({ ...position, pose, angle: reducedMotion ? 0 : noseAngle + tilt + sway * 2.5,
+        wave, phase, contraction: tuck * 0.065 - Math.max(0, axis * followX) * 2,
+        submerged: hidden > 0.5 });
     }
 
     return {
