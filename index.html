@@ -7,26 +7,28 @@
   <meta name="theme-color" content="#f5efdf">
   <title>Shared Aquarium</title>
   <link rel="icon" href="./assets/eel/still.webp" type="image/webp">
-  <link rel="stylesheet" href="./style.css?v=eel-cheek">
+  <link rel="stylesheet" href="./style.css?v=stickers-shrimp">
   <script src="./js/session.js" defer></script>
   <script src="./js/behavior/eel-config.js" defer></script>
   <script src="./js/behavior/engine.js" defer></script>
   <script src="./js/behavior/eel-mind.js" defer></script>
   <script src="./js/creatures/eel-drawing.js?v=eel-cheek" defer></script>
-  <script src="./js/creatures/eel.js?v=eel-cheek" defer></script>
+  <script src="./js/creatures/eel.js?v=stickers-shrimp" defer></script>
   <script src="./js/drag-tool.js" defer></script>
   <script src="./js/wall.js" defer></script>
   <script src="./js/lab.js" defer></script>
-  <script src="./js/sound.js" defer></script>
-  <script src="./js/aquarium.js?v=eel-cheek" defer></script>
-  <script src="./js/creatures/shrimp.js" defer></script>
-  <script src="./js/shrimp-scene.js" defer></script>
+  <script src="./js/sound.js?v=stickers-shrimp" defer></script>
+  <script src="./js/aquarium.js?v=stickers-shrimp" defer></script>
+  <script src="./js/creatures/shrimp.js?v=stickers-shrimp" defer></script>
+  <script src="./js/shrimp-scene.js?v=stickers-shrimp" defer></script>
+  <script src="./js/stickers.js" defer></script>
 </head>
 <body>
   <main class="notebook">
     <h1 class="visually-hidden">Shared aquarium</h1>
     <p class="visually-hidden" id="tank-hint">Stroke gently back and forth on the eel’s cheek, or press Enter or Space to stay with him. After you first interact with the tank, your browser may ask for optional microphone access for humming.</p>
 
+    <div class="sticker-top"></div>
     <div class="tank-desk">
       <button class="tank" type="button" aria-label="Keep the eel company" aria-pressed="false" aria-describedby="tank-hint">
         <span class="water" aria-hidden="true"></span>
@@ -36,6 +38,7 @@
           <img src="./assets/led-off.webp" class="when-dim" alt="" draggable="false">
         </span>
         <span class="world" aria-hidden="true">
+          <img class="waiting-weeds" src="./assets/stickers/weeds.webp" alt="" hidden>
           <img class="sand" src="./assets/sand.webp" alt="" draggable="false">
           <img class="offered-shell" src="./assets/shell.webp" alt="" draggable="false" hidden>
           <img class="rock plants" src="./assets/plants.webp" alt="" draggable="false">
@@ -102,6 +105,8 @@
         </button>
       </div>
     </div>
+    <div class="sticker-bottom" hidden></div>
+    <p id="sticker-hint" class="visually-hidden">Drag onto the blank paper around the tank, or use the arrow keys to move the sticker.</p>
     <p id="sound-feedback" class="visually-hidden" role="status"></p>
   </main>
 </body>

@@ -70,7 +70,7 @@
     };
   }
 
-  function mountEel({ draw, home, rightHome, splash, config }) {
+  function mountEel({ draw, home, rightHome, splash, emerge, config }) {
     const exits = [home, rightHome];
     const mind = window.AquariumEelMind.create(config);
     let side = 0;
@@ -99,9 +99,12 @@
       const first = [0, position.x, position.y, side ? 1 : -1];
       let points;
       let trail;
+      let emergeAt;
       if (lap) {
         const approach = approaches[side];
         const circle = circleFrom(approach.at(-1)[0] + 1.15);
+        // Allow the entire body to clear the rock before reporting emergence.
+        emergeAt = circle[0][0] + 3.3;
         const turnEnd = circle.at(-1)[0];
         points = [first, ...approach, ...circle,
           [turnEnd + 1.6, 0.392, 0.708], [turnEnd + 3.1, 0.580, 0.682],
@@ -112,7 +115,7 @@
       }
       trip = {
         action, age: 0, points, trail, destination, reverse: false, splashed: false,
-        splashAt: side ? 4.35 : 4.55, hesitateFor: 0
+        splashAt: side ? 4.35 : 4.55, emergeAt, hesitateFor: 0
       };
     }
 
@@ -133,6 +136,10 @@
       if (trip.trail && !trip.reverse && !trip.splashed && trip.age >= trip.splashAt) {
         trip.splashed = true;
         splash?.();
+      }
+      if (!trip.reverse && trip.age >= trip.emergeAt) {
+        trip.emergeAt = undefined;
+        emerge?.();
       }
       if (trip.age === 0 || trip.age === last[0]) {
         finishTrip(trip.age === 0 ? side : trip.destination);

@@ -78,6 +78,33 @@
     else if (effectContext) pendingSplash = { kind: event.detail, at: performance.now() };
   });
 
+  document.addEventListener('aquarium:sticker-placed', async () => {
+    const context = effectContext;
+    if (!context || document.hidden) return;
+    try {
+      if (context.state !== 'running') await context.resume();
+    } catch (_) { return; }
+    if (document.hidden) return;
+    const time = context.currentTime;
+    const duration = 0.105;
+    const noise = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const envelope = context.createGain();
+    source.buffer = noise;
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2100, time);
+    filter.frequency.exponentialRampToValueAtTime(540, time + duration);
+    envelope.gain.setValueAtTime(0.001, time);
+    envelope.gain.linearRampToValueAtTime(0.036, time + 0.009);
+    envelope.gain.exponentialRampToValueAtTime(0.001, time + duration);
+    source.connect(filter).connect(envelope).connect(context.destination);
+    source.start();
+    if (mic) muteUntil = performance.now() + 180;
+  });
+
   // Estimate a periodic pitch using a small sample window kept in memory.
   function tone(samples, sampleRate) {
     const stride = 4;

@@ -439,3 +439,88 @@ body {
   min-height: 0;
   overflow: hidden;
 }
+
+.sticker-top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(2.2rem, 9vh, 5.5rem);
+  pointer-events: none;
+}
+
+@media (max-width: 40rem) {
+  .sticker-top {
+    height: clamp(2rem, 8svh, 4rem);
+  }
+}
+
+.sticker-bottom {
+  position: relative;
+  height: 6.5rem;
+  pointer-events: none;
+}
+
+.goal-sticker {
+  --size: clamp(57px, 13vw, 78px);
+  position: absolute;
+  left: calc((100% - var(--size)) * var(--x, 0));
+  top: calc((100% - var(--size)) * var(--y, 0));
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+.sticker-new {
+  animation: sticker-appear 750ms ease-out both;
+}
+
+.goal-sticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px #3a32283b);
+  pointer-events: none;
+}
+
+.goal-sticker:focus-visible {
+  outline: 2px dashed #565942;
+  outline-offset: 2px;
+}
+
+@keyframes sticker-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.waiting-weeds {
+  position: absolute;
+  left: 32%;
+  top: 87%;
+  width: 9%;
+  transform: translateY(-90%) scaleY(var(--growth, 1));
+  transform-origin: center 90%;
+  transition: transform 1.4s ease-out;
+  opacity: 0.8;
+}
+
+.waiting-weeds[data-growth="1"] { --growth: 0.32; }
+.waiting-weeds[data-growth="2"] { --growth: 0.65; }
+
+.shrimp-bumped::after {
+  content: '';
+  position: absolute;
+  left: 68%;
+  top: 1%;
+  width: clamp(8px, 24%, 13px);
+  aspect-ratio: 1;
+  background: url('./assets/shrimp/question.webp') center / contain no-repeat;
+  transform: scaleX(var(--shrimp-facing));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-new { animation: none; }
+  .waiting-weeds { transition: none; }
+}

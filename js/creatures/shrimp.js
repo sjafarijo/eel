@@ -2,7 +2,7 @@
   'use strict';
 
   const poses = { still: 0, scoop: 1, lift: 2, mouth: 3, twitch: 4, step: 5, swim: 6 };
-  const scoop = [poses.scoop, poses.lift, poses.mouth, poses.lift];
+  const scoop = [poses.scoop, poses.lift, poses.mouth, poses.mouth, poses.still];
   const floor = { left: 0.24, right: 0.88, top: 0.877, bottom: 0.925 };
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const lerp = (from, to, amount) => from + (to - from) * amount;
@@ -99,7 +99,7 @@
       const stop = trip.stops[0];
       const progress = (clock - trip.start) / stop.time;
       const arc = stop.hop ? Math.sin(progress * Math.PI) * stop.hop : 0;
-      const step = Math.floor((clock - trip.start) * 5 + 0.001);
+      const step = Math.floor((clock - trip.start) * 6 + 0.001);
       position = { x: lerp(trip.from.x, stop.x, progress), y: lerp(trip.from.y, stop.y, progress) - arc };
       tilt = stop.hop ? lerp(-14, 11, progress) : stop.hold ? 0 : Math.sign(stop.y - trip.from.y) * 5;
       pose = stop.hold ? scoop[Math.floor(step / 2) % scoop.length]

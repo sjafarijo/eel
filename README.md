@@ -20,7 +20,15 @@ On the first reopening after a shell drop, the shell turns up somewhere else. Th
 
 Humming is optional. Once the browser grants permission, the tank listens while the page is visible and processes short patterns on-device. It saves no audio. The browser controls permission and shows its own microphone indicator. Water effects work independently of the microphone.
 
-Look along the sand for two shrimp. Each has its own shromping rhythm, and they sometimes pause, explore a ledge, or settle beside each other. The books sit outside the glass.
+Look along the sand for two shrimp. Each scoops toward its mouth in its own rhythm, with occasional antenna twitches and still holds. They sometimes wander, climb, or swim. When they bump into one another, both stop briefly with little question marks and then pick up where they left off. The books sit outside the glass.
+
+## Stickers on the notebook
+
+- **Eel Summoner** appears the first time the eel clears the rock on a full swim. A partial peek does not earn it.
+- **Most Patient** appears after three quiet minutes without disturbing the eel. Small weeds grow as you wait. Stroking the eel, startling him, or using the tank controls restarts the wait.
+- **Most Gentle** appears after two minutes without clicking or tapping during a visit.
+
+Waiting pauses while the aquarium tab is hidden. Each earned sticker appears below the tank. Drag it onto the blank paper below the props, or above the tank when there's room. Focus a sticker and use the arrow keys to move it on the paper. The site saves each sticker and its position in the current browser profile, since the aquarium has no player sign-in. The lab preview does not grant stickers.
 
 ## Tune the eel in the lab
 
@@ -55,6 +63,7 @@ The lab uses the same aquarium and engine. The preview has its own shell, water 
 | `js/creatures/shrimp.js`, `js/shrimp-scene.js` | Independent shrimp behavior and its sprite rendering |
 | `js/aquarium.js`, `js/session.js` | Tank input, clock, and live-preview isolation |
 | `js/lab.js`, `js/wall.js`, `js/sound.js` | Instruments and shell, glass ink, and audio |
+| `js/stickers.js`, `assets/stickers/` | Sticker goals, visible-tab timers, saved placement, and foil artwork |
 | `lab.html`, `lab.css`, `js/developer-lab.js` | Developer lab interface |
 
 The kernel receives variable names, stimulus strengths, and action scores. Keep future creatures’ preferences in their own data and behavior modules. Their rendering can consume decisions in the same way the eel’s rendering consumes them.

@@ -11,6 +11,7 @@
   const eel = window.AquariumCreatures.eel({
     ...drawing,
     config: session.preview ? behaviorConfig.normalize() : behaviorConfig.read(session.storage, behaviorConfig.appliedKey),
+    emerge: () => document.dispatchEvent(new Event('aquarium:emerged')),
     splash: () => document.dispatchEvent(new CustomEvent('aquarium:splash', { detail: 'eel' }))
   });
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -204,10 +205,15 @@
   function tick() {
     const now = performance.now();
     trail = trail.filter(sample => now - sample.time < 3800);
+    const stroke = stroking(now);
+    const path = gesture(now);
+    if (startled || annoyed || stroke.strength || path !== 'still') {
+      document.dispatchEvent(new Event('aquarium:disturbed'));
+    }
     eel.tick({
       delta: FRAME_MS / 1000,
       near: keyboardNearby || Boolean(nearEel(point)),
-      startled, annoyed, gesture: gesture(now), stroke: stroking(now),
+      startled, annoyed, gesture: path, stroke,
       target: point ? {x:(point.x-bounds.left)/bounds.width,y:(point.y-bounds.top)/bounds.height} : null,
       reducedMotion: reducedMotion.matches,
       conditions: window.AquariumLab.conditions(),
